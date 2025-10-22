@@ -1,0 +1,48 @@
+@startuml dpai_schema
+!theme plain
+
+title DPAI Database Schema (PostgreSQL)
+
+entity "users" as users {
+  * id : UUID <<PK>>
+  --
+  username : VARCHAR(100)
+  password : VARCHAR(200)
+  email : VARCHAR(255)
+  enabled : BOOLEAN
+  created_at : TIMESTAMPTZ
+}
+
+entity "roles" as roles {
+  * role_name : VARCHAR(50) <<PK>>
+}
+
+entity "user_roles" as user_roles {
+  * user_id : UUID <<FK>>
+  * role_name : VARCHAR(50) <<FK>>
+}
+
+entity "refresh_tokens" as refresh_tokens {
+  * token : VARCHAR(500) <<PK>>
+  --
+  user_id : UUID <<FK>>
+  expires_at : TIMESTAMPTZ
+  created_at : TIMESTAMPTZ
+}
+
+entity "projects" as projects {
+  * id : UUID <<PK>>
+  --
+  name : VARCHAR(200)
+  description : TEXT
+  created_by : UUID <<FK>>
+  created_at : TIMESTAMPTZ
+}
+
+' Relationships
+users ||--o{ user_roles : "has roles"
+roles ||--o{ user_roles : "assigned to users"
+users ||--o{ refresh_tokens : "owns tokens"
+users ||--o{ projects : "creates projects"
+
+@enduml
